@@ -1,5 +1,4 @@
 import { randomBytes, createHash } from 'node:crypto';
-import openapi from './openapi.js';
 import { nativeAuthorization, LOGIN, IOS_CLIENT, IOS_CALLBACK } from './native-login.js';
 
 export { LOGIN, IOS_CLIENT, IOS_CALLBACK };
@@ -9,10 +8,10 @@ export const WEB_CLIENT = 'eu.socialschools.webapp';
 export const WEB_CALLBACK = 'https://app.socialschools.eu/silent.html';
 const timeout = () => AbortSignal.timeout(30_000);
 
-async function jsonRequest(url, options = {}, refreshing = false) {
+async function jsonRequest(request, url, options = {}, refreshing = false) {
   let response;
   try {
-    response = await fetch(url, { ...options, redirect: 'error', signal: options.signal ?? timeout() });
+    response = await request(url, { ...options, redirect: 'error', signal: options.signal ?? timeout() });
   } catch {
     throw new Error('Could not reach Social Schools. Try again.');
   }
@@ -32,8 +31,8 @@ function positiveId(value, label) {
   return Number(value);
 }
 
-async function identify(credentials, config) {
-  const profile = await jsonRequest(`${API}useraccounts/current`, {
+async function identify(request, credentials, config) {
+  const profile = await jsonRequest(request, `${API}useraccounts/current`, {
     headers: { authorization: `Bearer ${credentials.accessToken}` },
   });
   if (!Number.isSafeInteger(profile.userProfileId) || !Array.isArray(profile.roles)) {
@@ -65,6 +64,7 @@ function checkRequest(req, conn) {
 }
 
 export default function setup(ctx) {
+  const request = ctx.request ?? ((...args) => fetch(...args));
   const settings = ctx.settings ?? {};
   const clientId = settings.clientId?.trim() || WEB_CLIENT;
   const customClient = clientId !== WEB_CLIENT;
@@ -79,7 +79,7 @@ export default function setup(ctx) {
       if (oauthClientId !== clientId) throw new Error('The configured Social Schools OAuth client changed. Reconnect your account.');
       if (settings.clientSecret) body.set('client_secret', settings.clientSecret);
     }
-    const data = await jsonRequest(`${LOGIN}/connect/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body }, params.grant_type === 'refresh_token');
+    const data = await jsonRequest(request, `${LOGIN}/connect/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body }, params.grant_type === 'refresh_token');
     const validToken = value => typeof value === 'string' && value.length > 0 && !/[\x00-\x20\x7f]/.test(value);
     if (!validToken(data?.access_token)) {
       throw new Error('Social Schools did not return a valid access token.');
@@ -117,7 +117,7 @@ export default function setup(ctx) {
   return { services: [{
     id: 'socialschools', name: 'Social Schools', icon: 'icon.svg',
     description: 'Announcements, calendar events, conversations, and parent meetings.',
-    baseUrl: API, allowedHosts: ['api.socialschools.eu'], openapi,
+    baseUrl: API, allowedHosts: ['api.socialschools.eu'],
     authMethods: [{
       ...common, id: 'ios', name: 'Persistent sign-in',
       description: 'Sign in using the native app flow. Your password is used only during setup; refresh tokens keep this connection signed in.',
@@ -127,10 +127,10 @@ export default function setup(ctx) {
         ...fields,
       ],
       async connect({ config }) {
-        const { code, verifier } = await nativeAuthorization(config);
+        const { code, verifier } = await nativeAuthorization(config, request);
         const credentials = await exchange({ grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: IOS_CALLBACK }, {}, IOS_CLIENT);
         if (!credentials.refreshToken) throw new Error('Social Schools did not issue a refresh token. Try signing in again.');
-        return identify(credentials, config);
+        return identify(request, credentials, config);
       },
     }, {
       ...common, id: 'oauth', name: 'Sign in with Social Schools',
@@ -153,7 +153,7 @@ export default function setup(ctx) {
           throw new Error('Invalid Social Schools sign-in response. Start sign-in again.');
         }
         const credentials = await exchange({ grant_type: 'authorization_code', code: params.code, code_verifier: pending.verifier, redirect_uri: callbackUrl });
-        return identify(credentials, config);
+        return identify(request, credentials, config);
       },
     }, {
       ...common, id: 'token', name: 'Access token',
@@ -162,7 +162,7 @@ export default function setup(ctx) {
       async connect({ config }) {
         const accessToken = String(config.accessToken ?? '').trim();
         if (!accessToken || /[\r\n]/.test(accessToken)) throw new Error('Enter a valid Social Schools access token.');
-        return identify({ accessToken }, config);
+        return identify(request, { accessToken }, config);
       },
     }],
   }] };

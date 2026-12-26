@@ -3,25 +3,307 @@
   "name": "Social Schools",
   "version": "0.2.0",
   "description": "School announcements, events, conversations, and parent meetings.",
-  "main": "index.js",
+  "main": "isolated.js",
   "icon": "icon.svg",
-  "settings": [
-    {
-      "key": "clientId",
-      "label": "Registered OAuth client ID",
-      "description": "Optional browser sign-in client. Persistent sign-in works without this setting."
-    },
-    {
-      "key": "clientSecret",
-      "label": "OAuth client secret",
-      "type": "secret"
-    },
-    {
-      "key": "offlineAccess",
-      "label": "Request refresh tokens",
-      "type": "boolean",
-      "default": false,
-      "description": "Only for a registered browser sign-in client that permits offline_access. Persistent sign-in requests refresh tokens automatically."
-    }
-  ]
+  "modules": [
+    "index.js",
+    "native-login.js"
+  ],
+  "apiReference": "openapi.json",
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "network.http",
+        "rules": [
+          {
+            "origin": "https://api.socialschools.eu",
+            "path": "/api/v1/",
+            "methods": [
+              "GET",
+              "HEAD"
+            ],
+            "adapterRoute": "prefix",
+            "adapter": {
+              "base": "/api/v1/",
+              "methods": [
+                {
+                  "id": "ios",
+                  "name": "Persistent sign-in",
+                  "description": "Sign in using the native app flow. Your password is used only during setup; refresh tokens keep this connection signed in.",
+                  "fields": [
+                    {
+                      "key": "username",
+                      "label": "Username or email",
+                      "required": true
+                    },
+                    {
+                      "key": "password",
+                      "label": "Password",
+                      "type": "secret",
+                      "required": true
+                    },
+                    {
+                      "key": "schoolId",
+                      "label": "School ID",
+                      "description": "Only needed if your account has roles at several schools. Find the ID in /useraccounts/current.",
+                      "advanced": true
+                    },
+                    {
+                      "key": "roleType",
+                      "label": "Role type",
+                      "type": "select",
+                      "default": "1",
+                      "options": [
+                        {
+                          "value": "1",
+                          "label": "Parent/guardian"
+                        },
+                        {
+                          "value": "2",
+                          "label": "Employee"
+                        },
+                        {
+                          "value": "3",
+                          "label": "Student"
+                        }
+                      ],
+                      "advanced": true
+                    }
+                  ]
+                },
+                {
+                  "id": "oauth",
+                  "name": "Sign in with Social Schools",
+                  "description": "In Advanced, set Redirect URI to https://app.socialschools.eu/silent.html. After sign-in, copy the full address of the blank page and paste it back into Switchboard.",
+                  "fields": [
+                    {
+                      "key": "schoolId",
+                      "label": "School ID",
+                      "description": "Only needed if your account has roles at several schools. Find the ID in /useraccounts/current.",
+                      "advanced": true
+                    },
+                    {
+                      "key": "roleType",
+                      "label": "Role type",
+                      "type": "select",
+                      "default": "1",
+                      "options": [
+                        {
+                          "value": "1",
+                          "label": "Parent/guardian"
+                        },
+                        {
+                          "value": "2",
+                          "label": "Employee"
+                        },
+                        {
+                          "value": "3",
+                          "label": "Student"
+                        }
+                      ],
+                      "advanced": true
+                    }
+                  ],
+                  "redirect": true
+                },
+                {
+                  "id": "token",
+                  "name": "Access token",
+                  "description": "Use an existing Social Schools access token. Reconnect when it expires.",
+                  "fields": [
+                    {
+                      "key": "accessToken",
+                      "label": "Access token",
+                      "type": "secret",
+                      "required": true
+                    },
+                    {
+                      "key": "schoolId",
+                      "label": "School ID",
+                      "description": "Only needed if your account has roles at several schools. Find the ID in /useraccounts/current.",
+                      "advanced": true
+                    },
+                    {
+                      "key": "roleType",
+                      "label": "Role type",
+                      "type": "select",
+                      "default": "1",
+                      "options": [
+                        {
+                          "value": "1",
+                          "label": "Parent/guardian"
+                        },
+                        {
+                          "value": "2",
+                          "label": "Employee"
+                        },
+                        {
+                          "value": "3",
+                          "label": "Student"
+                        }
+                      ],
+                      "advanced": true
+                    }
+                  ]
+                }
+              ],
+              "headers": [
+                "authorization",
+                "schoolid",
+                "roletypeid"
+              ],
+              "credentials": [
+                "accessToken",
+                "refreshToken",
+                "expiresAt",
+                "oauthClientId",
+                "schoolId",
+                "roleType"
+              ],
+              "config": [
+                "schoolId",
+                "roleType",
+                "allowWrites"
+              ],
+              "oauth": {
+                "authorizeUrl": "https://login.socialschools.eu/connect/authorize",
+                "tokenUrl": "https://login.socialschools.eu/connect/token"
+              },
+              "requests": [
+                {
+                  "url": "https://login.socialschools.eu/connect/authorize",
+                  "methods": [
+                    "GET"
+                  ],
+                  "query": [
+                    "client_id",
+                    "redirect_uri",
+                    "response_type",
+                    "scope",
+                    "state",
+                    "nonce",
+                    "code_challenge",
+                    "code_challenge_method"
+                  ],
+                  "cookies": true,
+                  "location": true,
+                  "headers": [
+                    "accept",
+                    "cookie"
+                  ]
+                },
+                {
+                  "url": "https://login.socialschools.eu/Account/Login",
+                  "methods": [
+                    "GET",
+                    "POST"
+                  ],
+                  "form": true,
+                  "query": [
+                    "ReturnUrl",
+                    "returnUrl"
+                  ],
+                  "cookies": true,
+                  "location": true,
+                  "headers": [
+                    "accept",
+                    "cookie",
+                    "origin"
+                  ]
+                },
+                {
+                  "url": "https://login.socialschools.eu/connect/authorize/callback",
+                  "methods": [
+                    "GET"
+                  ],
+                  "query": [
+                    "client_id",
+                    "redirect_uri",
+                    "response_type",
+                    "scope",
+                    "state",
+                    "nonce",
+                    "code_challenge",
+                    "code_challenge_method"
+                  ],
+                  "cookies": true,
+                  "location": true,
+                  "headers": [
+                    "accept",
+                    "cookie"
+                  ]
+                },
+                {
+                  "url": "https://login.socialschools.eu/connect/token",
+                  "methods": [
+                    "POST"
+                  ],
+                  "form": true
+                },
+                {
+                  "url": "https://api.socialschools.eu/api/v1/useraccounts/current",
+                  "methods": [
+                    "GET"
+                  ],
+                  "headers": [
+                    "authorization"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "type": "secrets.read",
+        "name": "session"
+      }
+    ],
+    "optional": [
+      {
+        "feature": "write",
+        "reason": "Allow messages and changes",
+        "grants": [
+          {
+            "type": "network.http",
+            "rules": [
+              {
+                "origin": "https://api.socialschools.eu",
+                "path": "/api/v1/inboxes/{id}/topics",
+                "methods": [
+                  "POST"
+                ],
+                "adapterRoute": "exact"
+              },
+              {
+                "origin": "https://api.socialschools.eu",
+                "path": "/api/v1/inboxes/{id}/topics/{slug}/messages",
+                "methods": [
+                  "POST"
+                ],
+                "adapterRoute": "exact"
+              },
+              {
+                "origin": "https://api.socialschools.eu",
+                "path": "/api/v1/meetings/sets/{id}/timeslots/{id}",
+                "methods": [
+                  "PUT"
+                ],
+                "adapterRoute": "exact"
+              },
+              {
+                "origin": "https://api.socialschools.eu",
+                "path": "/api/v1/meetings/sets/{id}/meetings/{id}/meetingLocationType",
+                "methods": [
+                  "PUT"
+                ],
+                "adapterRoute": "exact"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }
