@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/tader/switchboard-plugin-socialschools/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* isolate sign-in and require explicit API permissions ([#7](https://github.com/tader/switchboard-plugin-socialschools/issues/7)) ([9bd433f](https://github.com/tader/switchboard-plugin-socialschools/commit/9bd433f52333ec207284b2aef13598defa8edc47))
+
 ## [0.2.0](https://github.com/tader/switchboard-plugin-socialschools/compare/v0.1.0...v0.2.0) (2026-11-02)
 
 
