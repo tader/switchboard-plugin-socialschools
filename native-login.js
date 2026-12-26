@@ -104,7 +104,7 @@ function pageStep(html, url, authorization, config, submitted) {
   throw invalid();
 }
 
-export async function nativeAuthorization(config) {
+export async function nativeAuthorization(config, request = fetch) {
   if (typeof config.username !== 'string' || !config.username.trim() || typeof config.password !== 'string' || !config.password) {
     throw new Error('Enter your Social Schools username and password.');
   }
@@ -134,7 +134,7 @@ export async function nativeAuthorization(config) {
     }
     let response, html;
     try {
-      response = await fetch(url.href, { method: step.method, body: step.body, headers, redirect: 'manual', signal });
+      response = await request(url.href, { method: step.method, body: step.body, headers, redirect: 'manual', signal });
       cookies.receive(response, url);
       if (response.status === 200) html = await response.text();
       else await response.body?.cancel();
