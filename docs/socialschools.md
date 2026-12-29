@@ -6,10 +6,6 @@ order: 1
 
 # Connecting Social Schools
 
-Switchboard runs the sign-in code in an isolated process. Approve access to the named login endpoints, the current user profile and the session credentials. The plugin reads your sign-in fields, including a password or access token when supplied. Switchboard adds any configured OAuth client secret to the token exchange. API reads are limited to the Social Schools v1 API. Sending messages or changing meetings requires **Allow messages and changes** at installation and on the connection.
-
-When upgrading from an earlier version, back up the Switchboard database and encryption key first. An administrator can migrate eligible connections using a reviewed offline transition. A migrated connection keeps its original sign-in method and write choice. If you have to reconnect, use the same school and role. For a registered browser client, check the OAuth settings first.
-
 Add a Social Schools connection and choose **Persistent sign-in**. Enter your Social Schools username/email and password. The plugin completes the native app's PKCE login flow headlessly and obtains a new refresh token for this connection. No browser or Redirect URI is needed.
 
 Your username input, password, and login cookies are discarded after setup. Only OAuth tokens and the selected school/role are retained, encrypted by Switchboard. One-hour access tokens renew automatically, including after a restart. The refresh token can still expire or be revoked; reconnect with your password when that happens. Its maximum lifetime has not been established.
