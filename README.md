@@ -53,12 +53,6 @@ npm run check
 npm test
 ```
 
-Tests use synthetic authentication responses and cover native login forms/cookies, PKCE/state, redirect restrictions, school selection, credential persistence, client binding, refresh rotation, and error redaction. The earlier native sign-in implementation was tested with a real account. Live checks are described in [RESEARCH.md](RESEARCH.md); they require a real account and are not run in CI.
+Tests use synthetic authentication responses and cover native login forms/cookies, PKCE/state, redirect restrictions, school selection, credential persistence, client binding, refresh rotation, and error redaction. Fresh native sign-in, refresh, and profile access have also been verified live. Live checks are described in [RESEARCH.md](RESEARCH.md); they require a real account and are not run in CI.
 
-Release Please manages version/changelog PRs and GitHub releases. Package and plugin versions are updated together, and the static API reference describes the v1 endpoints. Release PRs explicitly dispatch the same required `test` check as normal changes. `main` requires pull requests, current passing CI, and resolved conversations, including for administrators.
-
-## Isolated sign-in
-
-Use a Switchboard release with isolated authentication adapters. See the [connection guide](docs/socialschools.md) for permissions and upgrade requirements. Older servers cannot load this manifest safely.
-
-With previous release tags available, run `SWITCHBOARD_CORE=/path/to/compatible/checkout node scripts/upgrade.mjs` from the repository root. This uses synthetic sign-ins and a temporary database. It checks the encrypted session, connection identity, access rules and renewal without calling the live API.
+Release Please manages version/changelog PRs and GitHub releases. Package and plugin versions are updated together, and the API reference reads the plugin version. Release PRs explicitly dispatch the same required `test` check as normal changes. `main` requires pull requests, current passing CI, and resolved conversations, including for administrators.
