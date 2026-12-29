@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/tader/switchboard-plugin-socialschools/compare/v0.3.0...v0.4.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#9](https://github.com/tader/switchboard-plugin-socialschools/issues/9))
+
+### Features
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#9](https://github.com/tader/switchboard-plugin-socialschools/issues/9)) ([d55d045](https://github.com/tader/switchboard-plugin-socialschools/commit/d55d045f8c7b1deddda1c5f920745dfc5ec083e5))
+
 ## [0.3.0](https://github.com/tader/switchboard-plugin-socialschools/compare/v0.2.0...v0.3.0) (2026-12-26)
 
 
